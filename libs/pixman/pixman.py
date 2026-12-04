@@ -1,4 +1,5 @@
 import info
+from CraftCompiler import CraftCompiler
 from CraftCore import CraftCore
 from Package.MesonPackageBase import MesonPackageBase
 from Utils import CraftHash
@@ -31,3 +32,14 @@ class Package(MesonPackageBase):
         if CraftCore.compiler.isMacOS:
             # disable neon on arm64 https://gitlab.freedesktop.org/pixman/pixman/-/issues/59
             self.subinfo.options.configure.args += ["-Da64-neon=disabled"]
+        elif CraftCore.compiler.isMSVC() and CraftCore.compiler.architecture == CraftCompiler.Architecture.arm64:
+            # pixman's meson.build enables x86 MMX for all MSVC builds regardless of CPU family,
+            # and its ARM assembly paths do not target MSVC ARM64.
+            self.subinfo.options.configure.args += [
+                "-Dmmx=disabled",
+                "-Dsse2=disabled",
+                "-Dssse3=disabled",
+                "-Da64-neon=disabled",
+                "-Darm-simd=disabled",
+                "-Dneon=disabled",
+            ]
