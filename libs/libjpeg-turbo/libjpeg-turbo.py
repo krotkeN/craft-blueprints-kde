@@ -23,6 +23,8 @@
 # SUCH DAMAGE.
 
 import info
+from CraftCompiler import CraftCompiler
+from CraftCore import CraftCore
 from Package.CMakePackageBase import CMakePackageBase
 from Utils import CraftHash
 
@@ -44,7 +46,8 @@ class subinfo(info.infoclass):
 
     def setDependencies(self):
         self.runtimeDependencies["virtual/base"] = None
-        self.buildDependencies["dev-utils/nasm"] = None
+        if not (CraftCore.compiler.isWindows and CraftCore.compiler.architecture == CraftCompiler.Architecture.arm64):
+            self.buildDependencies["dev-utils/nasm"] = None
 
 
 class Package(CMakePackageBase):
